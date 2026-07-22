@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitMan">
+<meta name="theme-color" content="#1B1D21">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FitMan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1B1D21;
+    --surface:#25272C;
+    --surface-2:#2C2F35;
+    --line:#3A3D44;
+    --text:#EDEAE4;
+    --text-dim:#9A9DA3;
+    --accent:#C1443D;
+    --accent-dim:#8F332D;
+    --gold:#D4A73D;
+    --steel:#5B7C99;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:contain;
+  }
+  .app{max-width:640px;margin:0 auto;padding:20px 16px calc(84px + env(safe-area-inset-bottom));}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+  .plate-mark{width:34px;height:34px;border-radius:50%;border:3px solid var(--gold);position:relative;flex:0 0 auto;}
+  .plate-mark::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid var(--gold);opacity:.6;}
+  h1.logo{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:28px;
+    letter-spacing:1px;
+    margin:0;
+    text-transform:uppercase;
+  }
+  .tagline{color:var(--text-dim);font-size:13px;margin:0 0 20px 46px;letter-spacing:.3px;}
+  .tabs{
+    display:flex;gap:6px;background:var(--surface);padding:6px;border-radius:14px;
+    position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));
+    max-width:608px;margin:0 auto;z-index:50;border:1px solid var(--line);
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .tab-btn{
+    flex:1;padding:12px 8px;border:none;background:transparent;color:var(--text-dim);
+    font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.5px;text-transform:uppercase;
+    border-radius:9px;cursor:pointer;transition:.15s;min-height:44px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .tab-btn .tab-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;}
+  .tab-btn.active{background:var(--accent);color:#fff;}
+  .tab-btn.active .tab-dot{opacity:1;background:var(--gold);}
+  .tab-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+  .section-title{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.6px;
+    font-size:15px;color:var(--gold);margin:0 0 12px;
+  }
+
+  .day-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;}
+  .day-pill{
+    flex:0 0 auto;padding:11px 16px;border-radius:20px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--text-dim);cursor:pointer;font-size:13px;font-weight:500;
+    white-space:nowrap;min-height:44px;
+  }
+  .day-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .day-pill.rest{opacity:.5;font-style:italic;}
+
+  .rest-card{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:14px;transition:border-color .2s, background .2s;
+  }
+  .rest-card.is-rest{border-color:var(--gold);background:rgba(212,167,61,.08);}
+  .rest-info{display:flex;align-items:center;gap:12px;}
+  .rest-icon{
+    width:36px;height:36px;border-radius:50%;background:var(--bg);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .rest-title{font-weight:600;font-size:14px;}
+  .rest-sub{font-size:12px;color:var(--text-dim);margin-top:1px;}
+  .switch{position:relative;display:inline-block;width:48px;height:28px;flex:0 0 auto;cursor:pointer;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .switch-track{
+    position:absolute;inset:0;background:var(--line);border-radius:999px;transition:background .2s;
+  }
+  .switch-track::after{
+    content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:var(--text);transition:transform .2s;
+  }
+  .switch input:checked + .switch-track{background:var(--gold);}
+  .switch input:checked + .switch-track::after{transform:translateX(20px);background:#1B1D21;}
+  .switch input:focus-visible + .switch-track{outline:2px solid var(--gold);outline-offset:2px;}
+
+  .ex-item{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;background:var(--surface-2);border-radius:8px;margin-bottom:8px;border:1px solid var(--line);
+  }
+  .ex-name{font-weight:600;font-size:14px;}
+  .ex-meta{font-family:'IBM Plex Mono',monospace;color:var(--steel);font-size:12px;margin-top:2px;}
+  .ex-actions{display:flex;gap:2px;}
+  .ex-actions button{
+    background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:16px;
+    padding:10px;min-width:44px;min-height:44px;
+  }
+  .ex-actions button:hover{color:var(--accent);}
+  .ex-actions button.editEx:hover{color:var(--gold);}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .form-grid.full{grid-template-columns:1fr;}
+  input, select{
+    width:100%;padding:11px 10px;background:var(--bg);border:1px solid var(--line);
+    color:var(--text);border-radius:7px;font-family:'Inter',sans-serif;font-size:16px;
+    min-height:44px;
+  }
+  input:focus, select:focus, button:focus-visible{outline:2px solid var(--gold);outline-offset:1px;}
+  label{font-size:11px;color:var(--text-dim);display:block;margin-bottom:4px;letter-spacing:.3px;}
+  .btn{
+    display:inline-block;padding:12px 16px;background:var(--accent);color:#fff;border:none;
+    border-radius:8px;font-family:'Oswald',sans-serif;letter-spacing:.4px;text-transform:uppercase;
+    font-size:13px;cursor:pointer;margin-top:12px;width:100%;min-height:46px;
+  }
+  .btn:hover{background:var(--accent-dim);}
+  .btn.secondary{background:var(--surface-2);border:1px solid var(--line);color:var(--text);}
+  .btn.gold{background:var(--gold);color:#1B1D21;}
+
+  .empty{color:var(--text-dim);font-size:13px;text-align:center;padding:20px 0;}
+
+  .set-row{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px;}
+  .set-idx{font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-size:12px;}
+  .target-hint{font-size:11px;color:var(--steel);margin-top:-4px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+
+  .history-item{border-bottom:1px solid var(--line);padding:10px 0;}
+  .history-item:last-child{border-bottom:none;}
+  .history-date{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;font-weight:600;}
+  .history-detail{font-size:12px;color:var(--text-dim);margin-top:3px;}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+  .stat-box{background:var(--surface-2);border-radius:8px;padding:12px;border:1px solid var(--line);}
+  .stat-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;}
+  .stat-value{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin-top:4px;}
+  .stat-delta{font-size:12px;margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+  .delta-up{color:#7FB07A;}
+  .delta-down{color:var(--accent);}
+
+  .body-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .body-entry:last-child{border-bottom:none;}
+  .body-entry .vals{font-family:'IBM Plex Mono',monospace;color:var(--steel);}
+
+  svg text{font-family:'IBM Plex Mono',monospace;fill:var(--text-dim);}
+  .chart-empty{color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:var(--gold);color:#1B1D21;padding:10px 18px;border-radius:8px;
+    font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.3px;
+    opacity:0;pointer-events:none;transition:opacity .2s, bottom .2s;z-index:100;
+  }
+  .toast.show{opacity:1;bottom:30px;}
+
+  select#exerciseHistorySelect{margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <div class="plate-mark"></div>
+    <h1 class="logo">FitMan</h1>
+  </div>
+  <p class="tagline">Kendi programın. Kendi ilerlemen.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-view="program"><span class="tab-dot"></span>Program</button>
+    <button class="tab-btn" data-view="log"><span class="tab-dot"></span>Günlük</button>
+    <button class="tab-btn" data-view="body"><span class="tab-dot"></span>Vücut</button>
+  </div>
+
+  <!-- PROGRAM TAB -->
+  <div class="view active" id="view-program">
+    <div class="card">
+      <div class="section-title">Haftalık Program</div>
+      <div class="day-row" id="dayRow"></div>
+      <div class="rest-card" id="restCard">
+        <div class="rest-info">
+          <span class="rest-icon">🌙</span>
+          <div>
+            <div class="rest-title">Dinlenme Günü</div>
+            <div class="rest-sub">Bu gün için egzersiz planlanmaz</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="restToggle">
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div id="exerciseList"></div>
+      <div id="addExForm">
+        <div class="section-title" id="formModeTitle" style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">Yeni Egzersiz</div>
+        <div class="form-grid full">
+          <div><label>Egzersiz adı</label><input type="text" id="exName" placeholder="ör. Bench Press"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Set sayısı</label><input type="number" id="exSets" min="1" value="3"></div>
+          <div><label>Tekrar</label><input type="number" id="exReps" min="1" value="10"></div>
+        </div>
+        <div class="form-grid full">
+          <div><label>Hedef ağırlık (kg)</label><input type="number" id="exWeight" min="0" step="0.5" value="20"></div>
+        </div>
+        <button class="btn" id="addExBtn">+ Egzersiz Ekle</button>
+        <button class="btn secondary" id="cancelEditBtn" style="display:none;">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG TAB -->
+  <div class="view" id="view-log">
+    <div class="card">
+      <div class="section-title">Antrenman Kaydet</div>
+      <div class="form-grid">
+        <div><label>Tarih</label><input type="date" id="logDate"></div>
+        <div><label>Gün</label><input type="text" id="logDayDisplay" disabled></div>
+      </div>
+      <div id="logExercises" style="margin-top:12px;"></div>
+      <button class="btn" id="saveLogBtn">Antrenmanı Kaydet</button>
+    </div>
+    <div class="card">
+      <div class="section-title">Egzersiz İlerlemesi</div>
+      <select id="exerciseHistorySelect"></select>
+      <div id="progressChart"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Geçmiş Antrenmanlar</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- BODY TAB -->
+  <div class="view" id="view-body">
+    <div class="card">
+      <div class="section-title">Ölçüm Ekle</div>
+      <div class="form-grid">
+        <div><label>Tarih</label><input type="date" id="bodyDate"></div>
+        <div><label>Kilo (kg)</label><input type="number" step="0.1" id="bodyWeight" placeholder="ör. 78.4"></div>
+      </div>
+      <div class="form-grid full">
+        <div><label>Yağ oranı % (opsiyonel)</label><input type="number" step="0.1" id="bodyFat" placeholder="ör. 18.2"></div>
+      </div>
+      <button class="btn" id="addBodyBtn">Kaydet</button>
+    </div>
+    <div class="card" id="bodyComparisonCard" style="display:none;">
+      <div class="section-title">İlk vs Son Ölçüm</div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Kilo Değişimi</div>
+          <div class="stat-value" id="weightDeltaVal">-</div>
+          <div class="stat-delta" id="weightDeltaText"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Yağ Oranı Değişimi</div>
+          <div class="stat-value" id="fatDeltaVal">-</div>
+          <div class="stat-delta" id="fatDeltaText"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Grafik</div>
+      <div id="bodyChart"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Tüm Kayıtlar</div>
+      <div id="bodyList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const DAY_SHORT = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
+let program = {};
+let logs = [];
+let bodyStats = [];
+let activeDay = DAYS[0];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function dayNameFromISO(iso){
+  const d = new Date(iso+'T00:00:00');
+  const idx = (d.getDay()+6)%7; // Monday=0
+  return DAYS[idx];
+}
+
+// ---------- STORAGE ----------
+// localStorage kullanılıyor: telefona kurulduğunda veriler cihazda kalıcı olarak saklanır.
+async function loadAll(){
+  try{
+    const p = localStorage.getItem('fitman:program');
+    program = p ? JSON.parse(p) : {};
+  }catch(e){ program = {}; }
+  DAYS.forEach(d=>{ if(!program[d]) program[d] = {rest:false, exercises:[]}; });
+
+  try{
+    const l = localStorage.getItem('fitman:logs');
+    logs = l ? JSON.parse(l) : [];
+  }catch(e){ logs = []; }
+
+  try{
+    const b = localStorage.getItem('fitman:bodystats');
+    bodyStats = b ? JSON.parse(b) : [];
+  }catch(e){ bodyStats = []; }
+}
+async function saveProgram(){
+  try{ localStorage.setItem('fitman:program', JSON.stringify(program)); }
+  catch(e){ showToast('Kaydedilemedi, tekrar dene'); }
+}
+async function saveLogs(){
+  try{ localStorage.setItem('fitman:logs', JSON.stringify(logs)); }
+  catch(e){ showToast('Kaydedilemedi, tekrar dene'); }
+}
+async function saveBodyStats(){
+  try{ localStorage.setItem('fitman:bodystats', JSON.stringify(bodyStats)); }
+  catch(e){ showToast('Kaydedilemedi, tekrar dene'); }
+}
+
+// ---------- TABS ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    if(btn.dataset.view === 'log'){ renderLogTab(); }
+    if(btn.dataset.view === 'body'){ renderBodyTab(); }
+  });
+});
+
+// ---------- PROGRAM TAB ----------
+function renderDayRow(){
+  const row = document.getElementById('dayRow');
+  row.innerHTML = '';
+  DAYS.forEach((d,i)=>{
+    const pill = document.createElement('button');
+    pill.className = 'day-pill' + (d===activeDay ? ' active' : '') + (program[d].rest ? ' rest':'');
+    pill.textContent = DAY_SHORT[i];
+    pill.addEventListener('click', ()=>{ activeDay = d; cancelEdit(); renderProgramTab(); });
+    row.appendChild(pill);
+  });
+}
+function renderExerciseList(){
+  const list = document.getElementById('exerciseList');
+  const dayData = program[activeDay];
+  document.getElementById('restToggle').checked = dayData.rest;
+  document.getElementById('restCard').classList.toggle('is-rest', dayData.rest);
+  document.getElementById('addExForm').style.display = dayData.rest ? 'none' : 'block';
+  list.innerHTML = '';
+  if(dayData.rest){
+    list.innerHTML = '<div class="empty">Dinlenme günü — egzersiz yok.</div>';
+    return;
+  }
+  if(dayData.exercises.length === 0){
+    list.innerHTML = '<div class="empty">Henüz egzersiz eklenmedi.</div>';
+    return;
+  }
+  dayData.exercises.forEach(ex=>{
+    const item = document.createElement('div');
+    item.className = 'ex-item';
+    item.innerHTML = `
+      <div>
+        <div class="ex-name">${escapeHtml(ex.name)}</div>
+        <div class="ex-meta">${ex.sets} set × ${ex.reps} tekrar · hedef ${ex.targetWeight} kg</div>
+      </div>
+      <div class="ex-actions">
+        <button data-id="${ex.id}" class="editEx" title="Düzenle">✎</button>
+        <button data-id="${ex.id}" class="delEx" title="Sil">✕</button>
+      </div>`;
+    list.appendChild(item);
+  });
+  list.querySelectorAll('.delEx').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      program[activeDay].exercises = program[activeDay].exercises.filter(e=>e.id!==b.dataset.id);
+      if(editingExerciseId === b.dataset.id) cancelEdit();
+      await saveProgram();
+      renderExerciseList();
+    });
+  });
+  list.querySelectorAll('.editEx').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const ex = program[activeDay].exercises.find(e=>e.id===b.dataset.id);
+      if(!ex) return;
+      editingExerciseId = ex.id;
+      document.getElementById('exName').value = ex.name;
+      document.getElementById('exSets').value = ex.sets;
+      document.getElementById('exReps').value = ex.reps;
+      document.getElementById('exWeight').value = ex.targetWeight;
+      document.getElementById('addExBtn').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('formModeTitle').textContent = 'Egzersizi Düzenle';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+      document.getElementById('exName').scrollIntoView({behavior:'smooth', block:'center'});
+      document.getElementById('exName').focus();
+    });
+  });
+}
+let editingExerciseId = null;
+function cancelEdit(){
+  editingExerciseId = null;
+  document.getElementById('exName').value = '';
+  document.getElementById('exSets').value = 3;
+  document.getElementById('exReps').value = 10;
+  document.getElementById('exWeight').value = 20;
+  document.getElementById('addExBtn').textContent = '+ Egzersiz Ekle';
+  document.getElementById('formModeTitle').textContent = 'Yeni Egzersiz';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
+document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderProgramTab(){
+  renderDayRow();
+  renderExerciseList();
+}
+document.getElementById('restToggle').addEventListener('change', async (e)=>{
+  program[activeDay].rest = e.target.checked;
+  document.getElementById('restCard').classList.toggle('is-rest', e.target.checked);
+  await saveProgram();
+  renderProgramTab();
+});
+document.getElementById('addExBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('exName').value.trim();
+  const sets = parseInt(document.getElementById('exSets').value) || 1;
+  const reps = parseInt(document.getElementById('exReps').value) || 1;
+  const weight = parseFloat(document.getElementById('exWeight').value) || 0;
+  if(!name){ showToast('Egzersiz adı gir'); return; }
+  if(editingExerciseId){
+    const ex = program[activeDay].exercises.find(e=>e.id===editingExerciseId);
+    if(ex){ ex.name = name; ex.sets = sets; ex.reps = reps; ex.targetWeight = weight; }
+    await saveProgram();
+    cancelEdit();
+    renderExerciseList();
+    showToast('Egzersiz güncellendi');
+  } else {
+    program[activeDay].exercises.push({id:uid(), name, sets, reps, targetWeight: weight});
+    await saveProgram();
+    document.getElementById('exName').value = '';
+    renderExerciseList();
+    showToast('Egzersiz eklendi');
+  }
+});
+
+// ---------- LOG TAB ----------
+function getAllExercisesFlat(){
+  const map = {};
+  DAYS.forEach(d=>{
+    program[d].exercises.forEach(ex=>{
+      map[ex.name] = true;
+    });
+  });
+  return Object.keys(map);
+}
+function renderLogTab(){
+  const dateInput = document.getElementById('logDate');
+  if(!dateInput.value) dateInput.value = todayISO();
+  updateLogDay();
+  renderExerciseHistorySelect();
+  renderHistoryList();
+}
+function updateLogDay(){
+  const iso = document.getElementById('logDate').value;
+  const dayName = dayNameFromISO(iso);
+  document.getElementById('logDayDisplay').value = dayName;
+  const dayData = program[dayName];
+  const container = document.getElementById('logExercises');
+  container.innerHTML = '';
+  if(dayData.rest || dayData.exercises.length===0){
+    container.innerHTML = '<div class="empty">Bu gün için programda egzersiz yok.</div>';
+    return;
+  }
+  dayData.exercises.forEach(ex=>{
+    const block = document.createElement('div');
+    block.className = 'card';
+    block.style.background = 'var(--surface-2)';
+    block.style.margin = '0 0 10px 0';
+    let setsHtml = '';
+    for(let i=1;i<=ex.sets;i++){
+      setsHtml += `
+        <div class="set-row">
+          <div class="set-idx">#${i}</div>
+          <input type="number" step="0.5" placeholder="kg" class="setWeight" data-ex="${ex.id}" data-set="${i}">
+          <input type="number" placeholder="tekrar" class="setReps" data-ex="${ex.id}" data-set="${i}">
+        </div>`;
+    }
+    block.innerHTML = `
+      <div class="ex-name">${escapeHtml(ex.name)}</div>
+      <div class="target-hint">hedef: ${ex.targetWeight} kg × ${ex.reps} tekrar</div>
+      ${setsHtml}
+    `;
+    container.appendChild(block);
+  });
+}
+document.getElementById('logDate').addEventListener('change', updateLogDay);
+
+document.getElementById('saveLogBtn').addEventListener('click', async ()=>{
+  const iso = document.getElementById('logDate').value || todayISO();
+  const dayName = dayNameFromISO(iso);
+  const dayData = program[dayName];
+  if(dayData.rest || dayData.exercises.length===0){
+    showToast('Bu gün için program yok');
+    return;
+  }
+  const entries = [];
+  dayData.exercises.forEach(ex=>{
+    const setLogs = [];
+    for(let i=1;i<=ex.sets;i++){
+      const w = document.querySelector(`.setWeight[data-ex="${ex.id}"][data-set="${i}"]`);
+      const r = document.querySelector(`.setReps[data-ex="${ex.id}"][data-set="${i}"]`);
+      if(w && w.value){
+        setLogs.push({weight: parseFloat(w.value), reps: r && r.value ? parseInt(r.value) : ex.reps});
+      }
+    }
+    if(setLogs.length>0){
+      entries.push({exerciseId: ex.id, exerciseName: ex.name, setLogs});
+    }
+  });
+  if(entries.length===0){
+    showToast('En az bir set gir');
+    return;
+  }
+  logs.push({id: uid(), date: iso, day: dayName, entries});
+  logs.sort((a,b)=> b.date.localeCompare(a.date));
+  await saveLogs();
+  showToast('Antrenman kaydedildi');
+  updateLogDay();
+  renderExerciseHistorySelect();
+  renderHistoryList();
+});
+
+function renderExerciseHistorySelect(){
+  const sel = document.getElementById('exerciseHistorySelect');
+  const names = getAllExercisesFlat();
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Egzersiz seç…</option>' + names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  if(names.includes(prev)) sel.value = prev;
+  renderProgressChart(sel.value);
+}
+document.getElementById('exerciseHistorySelect').addEventListener('change', (e)=>{
+  renderProgressChart(e.target.value);
+});
+
+function renderProgressChart(exName){
+  const el = document.getElementById('progressChart');
+  if(!exName){ el.innerHTML = '<div class="chart-empty">Bir egzersiz seç.</div>'; return; }
+  const points = [];
+  logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{
+    l.entries.forEach(en=>{
+      if(en.exerciseName === exName){
+        const maxW = Math.max(...en.setLogs.map(s=>s.weight));
+        points.push({date: l.date, weight: maxW});
+      }
+    });
+  });
+  if(points.length===0){ el.innerHTML = '<div class="chart-empty">Bu egzersiz için kayıt yok.</div>'; return; }
+  el.innerHTML = svgLineChart(points.map(p=>p.date), points.map(p=>p.weight), 'kg', 'var(--steel)');
+}
+
+function renderHistoryList(){
+  const list = document.getElementById('historyList');
+  if(logs.length===0){ list.innerHTML = '<div class="empty">Henüz kayıt yok.</div>'; return; }
+  list.innerHTML = '';
+  logs.forEach(l=>{
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    const detail = l.entries.map(en=>{
+      const best = Math.max(...en.setLogs.map(s=>s.weight));
+      return `${en.exerciseName}: ${en.setLogs.length} set, en iyi ${best} kg`;
+    }).join(' · ');
+    div.innerHTML = `<div class="history-date">${l.date} — ${l.day}</div><div class="history-detail">${escapeHtml(detail)}</div>`;
+    list.appendChild(div);
+  });
+}
+
+// ---------- BODY TAB ----------
+function renderBodyTab(){
+  const dateInput = document.getElementById('bodyDate');
+  if(!dateInput.value) dateInput.value = todayISO();
+  renderBodyComparison();
+  renderBodyChart();
+  renderBodyList();
+}
+document.getElementById('addBodyBtn').addEventListener('click', async ()=>{
+  const date = document.getElementById('bodyDate').value || todayISO();
+  const weight = parseFloat(document.getElementById('bodyWeight').value);
+  const fat = document.getElementById('bodyFat').value ? parseFloat(document.getElementById('bodyFat').value) : null;
+  if(!weight){ showToast('Kilo gir'); return; }
+  bodyStats.push({id: uid(), date, weight, bodyFat: fat});
+  bodyStats.sort((a,b)=>a.date.localeCompare(b.date));
+  await saveBodyStats();
+  document.getElementById('bodyWeight').value = '';
+  document.getElementById('bodyFat').value = '';
+  showToast('Ölçüm kaydedildi');
+  renderBodyTab();
+});
+function renderBodyComparison(){
+  const card = document.getElementById('bodyComparisonCard');
+  if(bodyStats.length < 2){ card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  const first = bodyStats[0];
+  const last = bodyStats[bodyStats.length-1];
+  const wDelta = (last.weight - first.weight);
+  document.getElementById('weightDeltaVal').textContent = `${wDelta>=0?'+':''}${wDelta.toFixed(1)} kg`;
+  document.getElementById('weightDeltaText').textContent = `${first.date} → ${last.date}`;
+  document.getElementById('weightDeltaText').className = 'stat-delta ' + (wDelta<=0?'delta-up':'delta-down');
+
+  if(first.bodyFat!=null && last.bodyFat!=null){
+    const fDelta = last.bodyFat - first.bodyFat;
+    document.getElementById('fatDeltaVal').textContent = `${fDelta>=0?'+':''}${fDelta.toFixed(1)} %`;
+    document.getElementById('fatDeltaText').textContent = `${first.date} → ${last.date}`;
+    document.getElementById('fatDeltaText').className = 'stat-delta ' + (fDelta<=0?'delta-up':'delta-down');
+  } else {
+    document.getElementById('fatDeltaVal').textContent = '—';
+    document.getElementById('fatDeltaText').textContent = 'yağ oranı verisi eksik';
+  }
+}
+function renderBodyChart(){
+  const el = document.getElementById('bodyChart');
+  if(bodyStats.length===0){ el.innerHTML = '<div class="chart-empty">Henüz ölçüm yok.</div>'; return; }
+  const dates = bodyStats.map(b=>b.date);
+  const weights = bodyStats.map(b=>b.weight);
+  el.innerHTML = svgLineChart(dates, weights, 'kg', 'var(--accent)');
+}
+function renderBodyList(){
+  const list = document.getElementById('bodyList');
+  if(bodyStats.length===0){ list.innerHTML = '<div class="empty">Kayıt yok.</div>'; return; }
+  list.innerHTML = '';
+  bodyStats.slice().reverse().forEach(b=>{
+    const div = document.createElement('div');
+    div.className = 'body-entry';
+    div.innerHTML = `<span>${b.date}</span><span class="vals">${b.weight} kg${b.bodyFat!=null ? ' · '+b.bodyFat+'%' : ''}</span>`;
+    list.appendChild(div);
+  });
+}
+
+// ---------- SIMPLE SVG LINE CHART ----------
+function svgLineChart(labels, values, unit, color){
+  if(values.length===1){
+    return `<div class="chart-empty">Karşılaştırma için en az 2 kayıt gerekli. (Mevcut: ${values[0]} ${unit})</div>`;
+  }
+  const w = 560, h = 180, padL = 36, padR = 12, padT = 16, padB = 24;
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const stepX = (w - padL - padR) / (values.length - 1);
+  const pts = values.map((v,i)=>{
+    const x = padL + i*stepX;
+    const y = padT + (h - padT - padB) * (1 - (v - min)/range);
+    return [x,y];
+  });
+  const path = pts.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const dots = pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${color}"/>`).join('');
+  const labelStep = Math.ceil(labels.length / 5) || 1;
+  const xLabels = labels.map((l,i)=> i % labelStep === 0 || i===labels.length-1 ? `<text x="${pts[i][0].toFixed(1)}" y="${h-6}" font-size="10" text-anchor="middle">${l.slice(5)}</text>` : '').join('');
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="var(--line)"/>
+      <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="var(--line)"/>
+      <text x="4" y="${padT+4}" font-size="10">${max.toFixed(1)}</text>
+      <text x="4" y="${h-padB}" font-size="10">${min.toFixed(1)}</text>
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>
+      ${dots}
+      ${xLabels}
+    </svg>`;
+}
+
+// ---------- SERVICE WORKER (offline destek) ----------
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+// ---------- INIT ----------
+(async function init(){
+  await loadAll();
+  renderProgramTab();
+})();
+</script>
+</body>
+</html>
